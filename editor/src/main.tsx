@@ -14,6 +14,7 @@ import { Inspector } from './panels/Inspector'
 import { RuleEditor } from './panels/RuleEditor'
 import { HudEditor } from './panels/HudEditor'
 import { AssetPanel } from './panels/AssetPanel'
+import { PlayPanel } from './panels/PlayPanel'
 import { editPrefab } from './history'
 import { validateDocument } from './runtime/validation'
 import { manifest, engineValidator, engineVersion } from './runtime/engine'
@@ -24,6 +25,7 @@ function App() {
   const issues = useMemo(() => validateDocument(game, manifest, engineValidator), [game])
   const [filename, setFilename] = useState('game.json')
   const [assets, setAssets] = useState<Assets>({})
+  const [playing, setPlaying] = useState(false)
   const [recovery, setRecovery] = useState<Workspace | null>(null)
   const [ready, setReady] = useState(false)
   const [draftStatus, setDraftStatus] = useState('')
@@ -111,6 +113,7 @@ function App() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (playing) return
       if (event.altKey || (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))) return
       const key = event.key.toLowerCase()
       if (event.ctrlKey || event.metaKey) {
@@ -180,7 +183,7 @@ function App() {
       <header className="top">
         <div className="brand"><span className="mark" aria-hidden="true">R</span><h1>ReForge Editor</h1></div>
         <div className="file">
-          <span className="filename">{filename}</span>
+          <span className="filename">{filename}</span><button className="save" type="button" onClick={() => setPlaying(true)}>Play</button>
           <button type="button" className="save" onClick={() => fileAccess.showSaveFilePicker ? void fileOperation(() => saveFile({ game, assets }, filename)) : downloadGame(game, filename)}>Save game</button>
           <button type="button" onClick={() => void fileOperation(async () => downloadBlob(await exportZip({ game, assets }), 'reforge-game.zip'))}>Export ZIP</button>{fileAccess.showDirectoryPicker && <button type="button" onClick={() => void fileOperation(() => saveFolder({ game, assets }))}>Save folder</button>}{fileAccess.showOpenFilePicker && <button type="button" onClick={() => void fileOperation(async () => { const handles = await fileAccess.showOpenFilePicker!(); if (handles[0]) await openGame(await handles[0].getFile()) })}>Open file</button>}<label className="open">
             Open game
@@ -261,6 +264,7 @@ function App() {
       </div>
       <HudEditor game={game} manifest={manifest} issues={issues} update={setHistory} />
       <RuleEditor game={game} manifest={manifest} issues={issues} update={setHistory} />
+      {playing && <PlayPanel game={game} assets={assets} scene={scene.id} onClose={() => setPlaying(false)} />}
     </main>
     </AssetPaths.Provider>
   )
