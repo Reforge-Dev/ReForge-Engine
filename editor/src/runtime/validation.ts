@@ -28,7 +28,10 @@ export function validateDocument(game: GameDocument, manifest: Manifest, engine?
     if (!isObject(value)) { add(path, 'Expected an object.'); return }
     if (!descriptor) return // fixture is incomplete; preserve unknown behaviors
     for (const p of descriptor.params) {
-      const error = parameterError(p, value[p.name] === undefined ? p.default : value[p.name], game)
+      const raw = value[p.name] === undefined ? p.default : value[p.name]
+      const error = descriptor.name === 'table' && value.widget === 'table' && p.name === 'vars'
+        ? !Array.isArray(raw) || !raw.length || raw.some(v => parameterError(p, v, game)) ? 'Choose one or more available variables.' : undefined
+        : parameterError(p, raw, game)
       if (error) add([...path, p.name], error)
     }
   }

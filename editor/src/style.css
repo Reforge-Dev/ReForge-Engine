@@ -108,3 +108,7 @@ button[aria-pressed=true], button[aria-current=true] { background: #4a3b67; bord
 .behavior-fields input:not([type=checkbox]), .behavior-fields select { width: 100%; min-width: 0; }
 .rule-preview { color: var(--accent); overflow-wrap: anywhere; }
 @media (max-width: 700px) { .rule-columns { grid-template-columns: 1fr; } }
+.hud-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+.variable-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.variable-value { display: flex; flex-wrap: wrap; gap: 5px; }
+@media (max-width: 700px) { .hud-editor { grid-template-columns: 1fr; } }
