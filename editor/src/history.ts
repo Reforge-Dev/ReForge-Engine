@@ -55,7 +55,7 @@ type EditableGame = {
   rules?: { if?: { cond?: string; scene?: string }[]; then?: { do?: string; scene?: string }[] }[]
 }
 
-function edit(history: History, command: (draft: EditableGame) => void): History {
+export function edit(history: History, command: (draft: EditableGame) => void): History {
   const [game, forward, inverse] = produceWithPatches<EditableGame>(history.game as EditableGame, command)
   if (!forward.length) return history
   return { game: game as GameDocument, past: [...history.past, { forward, inverse }], future: [] }

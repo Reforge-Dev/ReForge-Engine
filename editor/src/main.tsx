@@ -7,6 +7,7 @@ import { createHistory, editScene, editSelection, moveSelection, placeEntity, re
 import { downloadGame } from './game-file'
 import './style.css'
 import { Inspector } from './panels/Inspector'
+import { RuleEditor } from './panels/RuleEditor'
 import { editPrefab } from './history'
 import { validateDocument } from './runtime/validation'
 import { manifest, engineValidator, engineVersion } from './runtime/engine'
@@ -218,6 +219,7 @@ function App() {
           </ol>
         </aside>
       </div>
+      <RuleEditor game={game} manifest={manifest} issues={issues} update={setHistory} />
     </main>
   )
 }

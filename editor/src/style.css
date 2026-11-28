@@ -98,3 +98,13 @@ button[aria-pressed=true], button[aria-current=true] { background: #4a3b67; bord
 .inspector button { margin-block: 3px; }
 .field-error { color: #ffc3d2; font-size: 12px; }
 .validation-summary { border: 1px solid #a96176; padding: 8px; margin-bottom: 8px; color: #ffc3d2; }
+.rule-editor { margin-top: 16px; }
+.rule-card { border: 1px solid var(--border); padding: 10px; margin-top: 10px; }
+.rule-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-block: 8px; }
+.rule-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rule-column { border: 1px solid var(--border); padding: 10px; min-width: 0; }
+.clause { border-bottom: 1px solid var(--border); padding-block: 8px; }
+.behavior-fields label { display: grid; gap: 4px; }
+.behavior-fields input:not([type=checkbox]), .behavior-fields select { width: 100%; min-width: 0; }
+.rule-preview { color: var(--accent); overflow-wrap: anywhere; }
+@media (max-width: 700px) { .rule-columns { grid-template-columns: 1fr; } }
