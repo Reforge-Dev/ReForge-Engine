@@ -1,7 +1,7 @@
 import type { GameDocument, Json } from '../document'
 import { choices, type Param } from './model'
 
-export function ParamField({ param, game, value, onChange }: { param: Param; game: GameDocument; value: Json | undefined; onChange: (value: Json) => void }) {
+export function ParamField({ param, game, value, onChange, errors = [] }: { param: Param; game: GameDocument; value: Json | undefined; errors?: string[]; onChange: (value: Json) => void }) {
   const label = param.label
   const string = typeof value === 'string' ? value : ''
   const options = choices(param, game)
@@ -12,5 +12,6 @@ export function ParamField({ param, game, value, onChange }: { param: Param; gam
     : ['select', 'entityType', 'tag', 'variable', 'scene', 'target'].includes(param.type) ? <select value={string} onChange={e => onChange(e.target.value)}>
       <option value="">Choose...</option>{string && !options.includes(string) && <option value={string}>{string} (unlisted)</option>}{options.map(option => <option key={option}>{option}</option>)}
     </select> : <input type="text" value={string} onChange={e => onChange(e.target.value)} />}
+    {errors.map(message => <span className="field-error" role="alert" key={message}>{message}</span>)}
   </label>
 }

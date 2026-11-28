@@ -96,3 +96,5 @@ button[aria-pressed=true], button[aria-current=true] { background: #4a3b67; bord
 .inspector label, .param-field { display: grid; gap: 3px; font-size: 12px; margin-block: 5px; }
 .inspector input:not([type=checkbox]), .inspector select, .panel form input { width: 100%; min-width: 0; }
 .inspector button { margin-block: 3px; }
+.field-error { color: #ffc3d2; font-size: 12px; }
+.validation-summary { border: 1px solid #a96176; padding: 8px; margin-bottom: 8px; color: #ffc3d2; }

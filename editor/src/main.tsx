@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { StrictMode, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import sample from '../fixtures/game.json'
 import { parseGame } from './document'
@@ -7,13 +7,14 @@ import { createHistory, editScene, editSelection, moveSelection, placeEntity, re
 import { downloadGame } from './game-file'
 import './style.css'
 import { Inspector } from './panels/Inspector'
-import manifestFixture from '../fixtures/behaviors.manifest.json'
-import type { Manifest } from './manifest/model'
 import { editPrefab } from './history'
+import { validateDocument } from './runtime/validation'
+import { manifest, engineValidator, engineVersion } from './runtime/engine'
 
 function App() {
   const [history, setHistory] = useState(() => createHistory(parseGame(JSON.stringify(sample))))
   const { game } = history
+  const issues = useMemo(() => validateDocument(game, manifest, engineValidator), [game])
   const [filename, setFilename] = useState('game.json')
   const [error, setError] = useState('')
   const request = useRef(0)
@@ -151,10 +152,10 @@ function App() {
           </label>
         </div>
       </header>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}{issues.length > 0 && <details className="validation-summary"><summary>{issues.length} validation issue(s)</summary><ul>{issues.map((issue, i) => <li key={i}>{issue.path.join('.') || 'Game'}: {issue.message}</li>)}</ul></details>}
       <div className="workspace">
         <aside className="panel" aria-label="Entity types">
-          <h2>Entity types</h2><small>Fixture manifest</small><form onSubmit={e => { e.preventDefault(); const next = editPrefab(history, newPrefab); if (next !== history) { setHistory(next); setPrefab(newPrefab); setSelected([]); setNewPrefab('') } }}><input aria-label="New prefab ID" placeholder="new-prefab" value={newPrefab} onChange={e => setNewPrefab(e.target.value)} /><button type="submit">Add prefab</button></form>
+          <h2>Entity types</h2><small>Engine {engineVersion}</small><form onSubmit={e => { e.preventDefault(); const next = editPrefab(history, newPrefab); if (next !== history) { setHistory(next); setPrefab(newPrefab); setSelected([]); setNewPrefab('') } }}><input aria-label="New prefab ID" placeholder="new-prefab" value={newPrefab} onChange={e => setNewPrefab(e.target.value)} /><button type="submit">Add prefab</button></form>
           {types.length ? (
             <ul className="types">{types.map((name) => (
               <li key={name}><button type="button" aria-pressed={placement === name} onClick={() => {
@@ -206,7 +207,7 @@ function App() {
             <button type="button" disabled={!selected.length} onClick={() => applySelection('back')}>Send back</button>
             <button type="button" disabled={!selected.length} onClick={() => applySelection('front')}>Bring front</button>
           </div>
-          {chosen ? <Inspector key={sceneIndex + ':' + selected[0]} game={game} target={{ type: chosen.type, scene: sceneIndex, entity: selected[0] }} manifest={manifestFixture as Manifest} update={setHistory} /> : game.entityTypes[prefab] && <Inspector key={prefab} game={game} target={{ type: prefab }} manifest={manifestFixture as Manifest} update={setHistory} />}<ol className="instances">
+          {chosen ? <Inspector key={sceneIndex + ':' + selected[0]} game={game} target={{ type: chosen.type, scene: sceneIndex, entity: selected[0] }} manifest={manifest} issues={issues} update={setHistory} /> : game.entityTypes[prefab] && <Inspector key={prefab} game={game} target={{ type: prefab }} manifest={manifest} issues={issues} update={setHistory} />}<ol className="instances">
             {scene.entities.map((entity, index) => (
               <li key={index}><button type="button" aria-pressed={selected.includes(index)} onClick={(event) => {
                 setSelected(event.shiftKey

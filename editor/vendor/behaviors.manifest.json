@@ -1,0 +1,1650 @@
+{
+  "engineVersion": "0.1.0",
+  "events": [
+    {
+      "name": "click",
+      "label": "Something is clicked",
+      "params": [
+        {
+          "name": "target",
+          "label": "Target",
+          "type": "string",
+          "required": false,
+          "help": "A button id, entity id, entity type or tag. Leave empty for any world click."
+        }
+      ],
+      "help": "A UI button (by its id) or an entity in the world (by id, type or tag). With no target, any world click."
+    },
+    {
+      "name": "collide",
+      "label": "Two things touch",
+      "params": [
+        {
+          "name": "a",
+          "label": "First",
+          "type": "string",
+          "required": true,
+          "help": "Entity type, id or tag."
+        },
+        {
+          "name": "b",
+          "label": "Second",
+          "type": "string",
+          "required": true,
+          "help": "Entity type, id or tag."
+        }
+      ],
+      "help": "Fires once when A and B start touching. In the rule, self is A and other is B."
+    },
+    {
+      "name": "custom",
+      "label": "A custom signal",
+      "params": [
+        {
+          "name": "name",
+          "label": "Signal name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "help": "Fires when an `emit` action sends this name."
+    },
+    {
+      "name": "died",
+      "label": "Something runs out of health",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "string",
+          "required": false,
+          "help": "Entity type, id or tag. Empty = anything."
+        }
+      ]
+    },
+    {
+      "name": "enterScene",
+      "label": "A scene loads",
+      "params": [
+        {
+          "name": "scene",
+          "label": "Scene",
+          "type": "scene",
+          "required": false,
+          "help": "Leave empty for any scene."
+        }
+      ]
+    },
+    {
+      "name": "key",
+      "label": "Key is pressed",
+      "params": [
+        {
+          "name": "key",
+          "label": "Key",
+          "type": "string",
+          "required": true,
+          "default": "Space"
+        },
+        {
+          "name": "mode",
+          "label": "When",
+          "type": "select",
+          "required": false,
+          "default": "pressed",
+          "options": [
+            "pressed",
+            "down",
+            "released"
+          ],
+          "help": "pressed = the moment it goes down, down = every tick while held."
+        }
+      ],
+      "help": "A keyboard key, by name (Space, Enter, KeyE, ArrowUp, ...)."
+    },
+    {
+      "name": "start",
+      "label": "Game starts",
+      "params": [],
+      "help": "Fires once, right after the first scene loads (and again after a restart)."
+    },
+    {
+      "name": "tick",
+      "label": "Every tick",
+      "params": [],
+      "help": "Fires 60 times a second. Use sparingly; timers are usually better."
+    },
+    {
+      "name": "timer",
+      "label": "A timer finishes",
+      "params": [
+        {
+          "name": "id",
+          "label": "Timer id",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "help": "Fires when a timer started with the startTimer action runs out."
+    },
+    {
+      "name": "varChanged",
+      "label": "A variable changes",
+      "params": [
+        {
+          "name": "var",
+          "label": "Variable",
+          "type": "variable",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "name": "compare",
+      "label": "Compare two values",
+      "params": [
+        {
+          "name": "left",
+          "label": "Left",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "op",
+          "label": "Is",
+          "type": "select",
+          "required": true,
+          "default": "==",
+          "options": [
+            "==",
+            "!=",
+            "<",
+            "<=",
+            ">",
+            ">="
+          ]
+        },
+        {
+          "name": "right",
+          "label": "Right",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "help": "Either side can be a number, text, or a $reference such as $var.hp, $self.row.correct or $timer.answer."
+    },
+    {
+      "name": "entityCount",
+      "label": "Number of entities",
+      "params": [
+        {
+          "name": "match",
+          "label": "Which",
+          "type": "string",
+          "required": true,
+          "help": "Entity type, id or tag."
+        },
+        {
+          "name": "min",
+          "label": "At least",
+          "type": "number",
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "max",
+          "label": "At most",
+          "type": "number",
+          "required": false,
+          "min": 0
+        }
+      ]
+    },
+    {
+      "name": "hasItem",
+      "label": "Has item",
+      "params": [
+        {
+          "name": "item",
+          "label": "Item",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "count",
+          "label": "At least",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "min": 1
+        },
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, type or tag."
+        }
+      ],
+      "help": "True when the target's inventory holds at least `count` of the item."
+    },
+    {
+      "name": "hasSelection",
+      "label": "Something is selected",
+      "params": []
+    },
+    {
+      "name": "hasTag",
+      "label": "Has tag",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self"
+        },
+        {
+          "name": "tag",
+          "label": "Tag",
+          "type": "tag",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "inScene",
+      "label": "Current scene is",
+      "params": [
+        {
+          "name": "scene",
+          "label": "Scene",
+          "type": "scene",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "random",
+      "label": "Random chance",
+      "params": [
+        {
+          "name": "chance",
+          "label": "Chance (0 to 1)",
+          "type": "number",
+          "required": true,
+          "default": 0.5,
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "name": "tagNear",
+      "label": "A tagged entity is nearby",
+      "params": [
+        {
+          "name": "tag",
+          "label": "Tag",
+          "type": "tag",
+          "required": true
+        },
+        {
+          "name": "distance",
+          "label": "Within (px)",
+          "type": "number",
+          "required": true,
+          "default": 32,
+          "min": 0
+        },
+        {
+          "name": "of",
+          "label": "Of",
+          "type": "target",
+          "required": false,
+          "default": "self"
+        }
+      ]
+    },
+    {
+      "name": "timerRunning",
+      "label": "A timer is running",
+      "params": [
+        {
+          "name": "id",
+          "label": "Timer id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "target",
+          "label": "On",
+          "type": "target",
+          "required": false,
+          "help": "Leave empty for any owner."
+        }
+      ]
+    },
+    {
+      "name": "varEq",
+      "label": "Variable equals",
+      "params": [
+        {
+          "name": "var",
+          "label": "Variable",
+          "type": "variable",
+          "required": true
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "varGt",
+      "label": "Variable is greater than",
+      "params": [
+        {
+          "name": "var",
+          "label": "Variable",
+          "type": "variable",
+          "required": true
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "type": "number",
+          "required": true,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "varLt",
+      "label": "Variable is less than",
+      "params": [
+        {
+          "name": "var",
+          "label": "Variable",
+          "type": "variable",
+          "required": true
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "type": "number",
+          "required": true,
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "addTag",
+      "label": "Add tag",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        },
+        {
+          "name": "tag",
+          "label": "Tag",
+          "type": "tag",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "addVar",
+      "label": "Add to variable",
+      "params": [
+        {
+          "name": "var",
+          "label": "Variable",
+          "type": "variable",
+          "required": true
+        },
+        {
+          "name": "by",
+          "label": "Amount",
+          "type": "number",
+          "required": true,
+          "default": 1,
+          "help": "Negative to subtract."
+        },
+        {
+          "name": "min",
+          "label": "Keep at least",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "max",
+          "label": "Keep at most",
+          "type": "number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "changeScene",
+      "label": "Go to scene",
+      "params": [
+        {
+          "name": "scene",
+          "label": "Scene",
+          "type": "scene",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "clearSelection",
+      "label": "Clear selection",
+      "params": []
+    },
+    {
+      "name": "closePanel",
+      "label": "Close panel",
+      "params": [
+        {
+          "name": "id",
+          "label": "Panel id",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "damage",
+      "label": "Hurt",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "type": "number",
+          "required": true,
+          "default": 1,
+          "min": 0
+        }
+      ]
+    },
+    {
+      "name": "destroy",
+      "label": "Remove entity",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        }
+      ]
+    },
+    {
+      "name": "emit",
+      "label": "Send a custom signal",
+      "params": [
+        {
+          "name": "name",
+          "label": "Signal name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "forEach",
+      "label": "For each matching entity",
+      "params": [
+        {
+          "name": "target",
+          "label": "Which",
+          "type": "string",
+          "required": true,
+          "help": "self, other, selected, an id, an entity type or a tag."
+        }
+      ],
+      "help": "Runs the nested actions once per matching entity, with self set to that entity. Optional conditions filter."
+    },
+    {
+      "name": "giveItem",
+      "label": "Give item",
+      "params": [
+        {
+          "name": "item",
+          "label": "Item",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "count",
+          "label": "Count",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        }
+      ]
+    },
+    {
+      "name": "heal",
+      "label": "Heal",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "type": "number",
+          "required": true,
+          "default": 1,
+          "min": 0
+        }
+      ]
+    },
+    {
+      "name": "log",
+      "label": "Add to log",
+      "params": [
+        {
+          "name": "text",
+          "label": "Text",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "lines",
+          "label": "Lines",
+          "type": "string",
+          "required": false,
+          "help": "A $reference to a list of lines."
+        },
+        {
+          "name": "pick",
+          "label": "Pick one variant at random",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "to",
+          "label": "Log id",
+          "type": "string",
+          "required": false,
+          "default": "log"
+        }
+      ],
+      "help": "Appends a line to a log/list widget. With `lines` (a list, or a list of lists with `pick`), appends each line."
+    },
+    {
+      "name": "lose",
+      "label": "Lose the game",
+      "params": []
+    },
+    {
+      "name": "move",
+      "label": "Move entity",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        },
+        {
+          "name": "dx",
+          "label": "Move right by",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "dy",
+          "label": "Move down by",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "x",
+          "label": "Go to X",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "y",
+          "label": "Go to Y",
+          "type": "number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "openPanel",
+      "label": "Open panel",
+      "params": [
+        {
+          "name": "id",
+          "label": "Panel id",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "playSound",
+      "label": "Play sound",
+      "params": [
+        {
+          "name": "sound",
+          "label": "Sound",
+          "type": "asset",
+          "required": true
+        }
+      ],
+      "help": "Emits a `sound` event for the page to play. The engine ships no audio."
+    },
+    {
+      "name": "removeTag",
+      "label": "Remove tag",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        },
+        {
+          "name": "tag",
+          "label": "Tag",
+          "type": "tag",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "selectEntity",
+      "label": "Select entity",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        }
+      ],
+      "help": "Marks one entity as selected (tag `selected`). Later actions can target `selected`."
+    },
+    {
+      "name": "setProp",
+      "label": "Set property",
+      "params": [
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        },
+        {
+          "name": "prop",
+          "label": "Property",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "help": "Sets a value on an entity. `status` sets props.status; `health.hp` sets a component field."
+    },
+    {
+      "name": "setVar",
+      "label": "Set variable",
+      "params": [
+        {
+          "name": "var",
+          "label": "Variable",
+          "type": "variable",
+          "required": true
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "type": "string",
+          "required": true,
+          "help": "A number, text, true/false, or a $reference."
+        }
+      ]
+    },
+    {
+      "name": "showText",
+      "label": "Show a message",
+      "params": [
+        {
+          "name": "text",
+          "label": "Text",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "spawn",
+      "label": "Create an entity",
+      "params": [
+        {
+          "name": "type",
+          "label": "Entity type",
+          "type": "entityType",
+          "required": true
+        },
+        {
+          "name": "x",
+          "label": "X",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "y",
+          "label": "Y",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "at",
+          "label": "Place at",
+          "type": "target",
+          "required": false,
+          "help": "Put it where this entity is (then X and Y are offsets)."
+        }
+      ]
+    },
+    {
+      "name": "spawnFromTable",
+      "label": "Place a table row on a free host",
+      "params": [
+        {
+          "name": "table",
+          "label": "Table",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "id",
+          "label": "Row id",
+          "type": "string",
+          "required": false,
+          "help": "Leave empty for a weighted random row."
+        },
+        {
+          "name": "host",
+          "label": "Host entity id",
+          "type": "string",
+          "required": false,
+          "help": "Leave empty to choose from the row's host list."
+        },
+        {
+          "name": "hostsField",
+          "label": "Host list field",
+          "type": "string",
+          "required": false,
+          "default": "hosts"
+        },
+        {
+          "name": "markTag",
+          "label": "Mark host with tag",
+          "type": "tag",
+          "required": false,
+          "default": "occupied"
+        },
+        {
+          "name": "status",
+          "label": "Set host status",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "maxActive",
+          "label": "At most this many marked",
+          "type": "number",
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "countVar",
+          "label": "Count in variable",
+          "type": "variable",
+          "required": false
+        }
+      ],
+      "help": "Picks a row from a table (by id, or weighted random), finds a free host entity from the row's host list, marks it, and stores the row on it as `row`. Fires a `spawned` custom signal on the host."
+    },
+    {
+      "name": "startTimer",
+      "label": "Start a timer",
+      "params": [
+        {
+          "name": "id",
+          "label": "Timer id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "seconds",
+          "label": "Seconds",
+          "type": "number",
+          "required": true,
+          "default": 1,
+          "min": 0.02
+        },
+        {
+          "name": "target",
+          "label": "Attach to",
+          "type": "target",
+          "required": false,
+          "help": "Leave empty for a global timer."
+        },
+        {
+          "name": "repeat",
+          "label": "Repeat",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "data",
+          "label": "Data",
+          "type": "string",
+          "required": false,
+          "help": "Optional values handed to the rule as $timer.name."
+        }
+      ],
+      "help": "When it runs out, a `timer` event with this id fires. Give it a target to attach it to one entity."
+    },
+    {
+      "name": "stopTimer",
+      "label": "Stop a timer",
+      "params": [
+        {
+          "name": "id",
+          "label": "Timer id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "target",
+          "label": "Attached to",
+          "type": "target",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "takeItem",
+      "label": "Take item",
+      "params": [
+        {
+          "name": "item",
+          "label": "Item",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "count",
+          "label": "Count",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "target",
+          "label": "Who",
+          "type": "target",
+          "required": false,
+          "default": "self",
+          "help": "self, other, selected, an id, an entity type or a tag."
+        }
+      ]
+    },
+    {
+      "name": "win",
+      "label": "Win the game",
+      "params": []
+    }
+  ],
+  "components": [
+    {
+      "name": "ai",
+      "label": "AI movement",
+      "params": [
+        {
+          "name": "mode",
+          "label": "Mode",
+          "type": "select",
+          "required": false,
+          "default": "chase",
+          "options": [
+            "chase",
+            "patrol",
+            "flee"
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "Speed (px/s)",
+          "type": "number",
+          "required": true,
+          "default": 40,
+          "min": 0
+        },
+        {
+          "name": "target",
+          "label": "Target tag",
+          "type": "tag",
+          "required": false,
+          "default": "player",
+          "help": "Chase or flee from entities with this tag."
+        },
+        {
+          "name": "range",
+          "label": "Sight range (px)",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "help": "Empty = unlimited."
+        }
+      ]
+    },
+    {
+      "name": "collider",
+      "label": "Collider (touch box)",
+      "params": [
+        {
+          "name": "w",
+          "label": "Width",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 0
+        },
+        {
+          "name": "h",
+          "label": "Height",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 0
+        },
+        {
+          "name": "solid",
+          "label": "Blocks movement",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "health",
+      "label": "Health",
+      "params": [
+        {
+          "name": "max",
+          "label": "Maximum",
+          "type": "number",
+          "required": true,
+          "default": 10,
+          "min": 1
+        },
+        {
+          "name": "hp",
+          "label": "Current",
+          "type": "number",
+          "required": false,
+          "help": "Defaults to the maximum."
+        }
+      ]
+    },
+    {
+      "name": "inventory",
+      "label": "Inventory",
+      "params": [],
+      "help": "Holds item counts; created automatically by giveItem."
+    },
+    {
+      "name": "label",
+      "label": "Text label",
+      "params": [
+        {
+          "name": "text",
+          "label": "Text",
+          "type": "string",
+          "required": false,
+          "help": "Defaults to the instance's `name`."
+        }
+      ]
+    },
+    {
+      "name": "mover",
+      "label": "Mover (keyboard)",
+      "params": [
+        {
+          "name": "mode",
+          "label": "Mode",
+          "type": "select",
+          "required": false,
+          "default": "topdown",
+          "options": [
+            "topdown"
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "Speed (px/s)",
+          "type": "number",
+          "required": true,
+          "default": 90,
+          "min": 0
+        }
+      ]
+    },
+    {
+      "name": "node",
+      "label": "Graph node",
+      "params": [
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "string",
+          "required": false,
+          "default": "healthy",
+          "help": "healthy, haunted, working, lost, or your own."
+        }
+      ],
+      "help": "Draws links to other entities listed in the instance's `links` and colors itself by `status`."
+    },
+    {
+      "name": "shape",
+      "label": "Shape (colored box or circle)",
+      "params": [
+        {
+          "name": "kind",
+          "label": "Kind",
+          "type": "select",
+          "required": false,
+          "default": "rect",
+          "options": [
+            "rect",
+            "circle"
+          ]
+        },
+        {
+          "name": "color",
+          "label": "Color",
+          "type": "color",
+          "required": false,
+          "default": "#8aa384"
+        },
+        {
+          "name": "w",
+          "label": "Width",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 1
+        },
+        {
+          "name": "h",
+          "label": "Height",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 1
+        },
+        {
+          "name": "layer",
+          "label": "Layer",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "sprite",
+      "label": "Sprite (image)",
+      "params": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "asset",
+          "required": true
+        },
+        {
+          "name": "w",
+          "label": "Width",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 1
+        },
+        {
+          "name": "h",
+          "label": "Height",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 1
+        },
+        {
+          "name": "cols",
+          "label": "Frame columns",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "min": 1
+        },
+        {
+          "name": "rows",
+          "label": "Frame rows",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "min": 1
+        },
+        {
+          "name": "frame",
+          "label": "Frame",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "layer",
+          "label": "Layer",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "tags",
+      "label": "Tags",
+      "params": [],
+      "help": "Tags live on the entity (type `tags` plus instance `tags`)."
+    }
+  ],
+  "widgets": [
+    {
+      "name": "bar",
+      "label": "Progress bar",
+      "params": [
+        {
+          "name": "var",
+          "label": "Variable",
+          "type": "variable",
+          "required": true
+        },
+        {
+          "name": "max",
+          "label": "Maximum",
+          "type": "number",
+          "required": true,
+          "default": 100,
+          "min": 1
+        },
+        {
+          "name": "label",
+          "label": "Label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "color",
+          "label": "Fill color",
+          "type": "color",
+          "required": false
+        },
+        {
+          "name": "id",
+          "label": "Id",
+          "type": "string",
+          "required": false,
+          "help": "Optional id."
+        },
+        {
+          "name": "scene",
+          "label": "Only in scene",
+          "type": "scene",
+          "required": false,
+          "help": "Show this widget only while this scene is active. Leave empty to show it in every scene."
+        },
+        {
+          "name": "pos",
+          "label": "Position",
+          "type": "select",
+          "required": false,
+          "default": "top-left",
+          "options": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ],
+          "help": "Where on the screen the widget sits. Widgets in the same position stack."
+        }
+      ],
+      "help": "Fills in proportion to a variable."
+    },
+    {
+      "name": "button",
+      "label": "Button",
+      "params": [
+        {
+          "name": "id",
+          "label": "Id",
+          "type": "string",
+          "required": true,
+          "help": "Used by rules: when click target = this id."
+        },
+        {
+          "name": "label",
+          "label": "Label",
+          "type": "string",
+          "required": true,
+          "default": "Button"
+        },
+        {
+          "name": "scene",
+          "label": "Only in scene",
+          "type": "scene",
+          "required": false,
+          "help": "Show this widget only while this scene is active. Leave empty to show it in every scene."
+        },
+        {
+          "name": "pos",
+          "label": "Position",
+          "type": "select",
+          "required": false,
+          "default": "top-left",
+          "options": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ],
+          "help": "Where on the screen the widget sits. Widgets in the same position stack."
+        }
+      ],
+      "help": "Raises a click event with its id when pressed."
+    },
+    {
+      "name": "list",
+      "label": "List",
+      "params": [
+        {
+          "name": "id",
+          "label": "Id",
+          "type": "string",
+          "required": true,
+          "help": "Used by the log action."
+        },
+        {
+          "name": "label",
+          "label": "Title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "scene",
+          "label": "Only in scene",
+          "type": "scene",
+          "required": false,
+          "help": "Show this widget only while this scene is active. Leave empty to show it in every scene."
+        },
+        {
+          "name": "pos",
+          "label": "Position",
+          "type": "select",
+          "required": false,
+          "default": "top-left",
+          "options": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ],
+          "help": "Where on the screen the widget sits. Widgets in the same position stack."
+        }
+      ],
+      "help": "Scrolling lines of text, newest at the bottom."
+    },
+    {
+      "name": "log",
+      "label": "Log",
+      "params": [
+        {
+          "name": "id",
+          "label": "Id",
+          "type": "string",
+          "required": true,
+          "help": "Used by the log action."
+        },
+        {
+          "name": "label",
+          "label": "Title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "scene",
+          "label": "Only in scene",
+          "type": "scene",
+          "required": false,
+          "help": "Show this widget only while this scene is active. Leave empty to show it in every scene."
+        },
+        {
+          "name": "pos",
+          "label": "Position",
+          "type": "select",
+          "required": false,
+          "default": "top-left",
+          "options": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ],
+          "help": "Where on the screen the widget sits. Widgets in the same position stack."
+        }
+      ],
+      "help": "Scrolling lines of text, newest at the bottom."
+    },
+    {
+      "name": "modal",
+      "label": "Modal",
+      "params": [
+        {
+          "name": "id",
+          "label": "Id",
+          "type": "string",
+          "required": true,
+          "help": "Used by openPanel and closePanel."
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "text",
+          "label": "Text",
+          "type": "string",
+          "required": false,
+          "help": "Use {name} to insert a variable."
+        },
+        {
+          "name": "open",
+          "label": "Always open",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "help": "Show whenever its scene is active, without an open action."
+        },
+        {
+          "name": "scene",
+          "label": "Only in scene",
+          "type": "scene",
+          "required": false,
+          "help": "Show this widget only while this scene is active. Leave empty to show it in every scene."
+        }
+      ],
+      "help": "A centered box over a dimmed screen, visible while it is open."
+    },
+    {
+      "name": "panel",
+      "label": "Panel",
+      "params": [
+        {
+          "name": "id",
+          "label": "Id",
+          "type": "string",
+          "required": true,
+          "help": "Used by openPanel and closePanel."
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "text",
+          "label": "Text",
+          "type": "string",
+          "required": false,
+          "help": "Use {name} to insert a variable."
+        },
+        {
+          "name": "open",
+          "label": "Always open",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "help": "Show whenever its scene is active, without an open action."
+        },
+        {
+          "name": "scene",
+          "label": "Only in scene",
+          "type": "scene",
+          "required": false,
+          "help": "Show this widget only while this scene is active. Leave empty to show it in every scene."
+        },
+        {
+          "name": "pos",
+          "label": "Position",
+          "type": "select",
+          "required": false,
+          "default": "top-left",
+          "options": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ],
+          "help": "Where on the screen the widget sits. Widgets in the same position stack."
+        }
+      ],
+      "help": "A box that is visible while it is open."
+    },
+    {
+      "name": "table",
+      "label": "Table",
+      "params": [
+        {
+          "name": "vars",
+          "label": "Variables",
+          "type": "variable",
+          "required": true,
+          "help": "The variables to list. Stored as a list of names."
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "id",
+          "label": "Id",
+          "type": "string",
+          "required": false,
+          "help": "Optional id."
+        },
+        {
+          "name": "scene",
+          "label": "Only in scene",
+          "type": "scene",
+          "required": false,
+          "help": "Show this widget only while this scene is active. Leave empty to show it in every scene."
+        },
+        {
+          "name": "pos",
+          "label": "Position",
+          "type": "select",
+          "required": false,
+          "default": "top-left",
+          "options": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ],
+          "help": "Where on the screen the widget sits. Widgets in the same position stack."
+        }
+      ],
+      "help": "A name and value row for each listed variable."
+    },
+    {
+      "name": "text",
+      "label": "Text",
+      "params": [
+        {
+          "name": "text",
+          "label": "Text",
+          "type": "string",
+          "required": false,
+          "help": "Use {name} to insert a variable."
+        },
+        {
+          "name": "var",
+          "label": "Variable",
+          "type": "variable",
+          "required": false
+        },
+        {
+          "name": "label",
+          "label": "Label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "id",
+          "label": "Id",
+          "type": "string",
+          "required": false,
+          "help": "Optional id."
+        },
+        {
+          "name": "scene",
+          "label": "Only in scene",
+          "type": "scene",
+          "required": false,
+          "help": "Show this widget only while this scene is active. Leave empty to show it in every scene."
+        },
+        {
+          "name": "pos",
+          "label": "Position",
+          "type": "select",
+          "required": false,
+          "default": "top-left",
+          "options": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ],
+          "help": "Where on the screen the widget sits. Widgets in the same position stack."
+        }
+      ],
+      "help": "Static text, or a variable shown as 'Label: value'."
+    }
+  ]
+}
