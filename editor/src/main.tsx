@@ -15,6 +15,7 @@ import { RuleEditor } from './panels/RuleEditor'
 import { HudEditor } from './panels/HudEditor'
 import { AssetPanel } from './panels/AssetPanel'
 import { PlayPanel } from './panels/PlayPanel'
+import { createTemplate, templateOptions, type TemplateId } from './templates'
 import { editPrefab } from './history'
 import { validateDocument } from './runtime/validation'
 import { manifest, engineValidator, engineVersion } from './runtime/engine'
@@ -26,6 +27,7 @@ function App() {
   const [filename, setFilename] = useState('game.json')
   const [assets, setAssets] = useState<Assets>({})
   const [playing, setPlaying] = useState(false)
+  const [template, setTemplate] = useState<TemplateId>('blank')
   const [recovery, setRecovery] = useState<Workspace | null>(null)
   const [ready, setReady] = useState(false)
   const [draftStatus, setDraftStatus] = useState('')
@@ -152,6 +154,13 @@ function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   })
 
+  function newGame() {
+    if (!window.confirm('Replace the current game? Save or export your work first.')) return
+    request.current++
+    setHistory(createHistory(createTemplate(template)))
+    setAssets({}); setRecovery(null); setReady(true); setFilename('game.json')
+    setPrefab(''); changeScene(null); setError('')
+  }
   async function openGame(file: File) {
     const current = ++request.current
     try {
@@ -183,7 +192,7 @@ function App() {
       <header className="top">
         <div className="brand"><span className="mark" aria-hidden="true">R</span><h1>ReForge Editor</h1></div>
         <div className="file">
-          <span className="filename">{filename}</span><button className="save" type="button" onClick={() => setPlaying(true)}>Play</button>
+          <span className="filename">{filename}</span><label className="starter-control">Starter <select aria-label="Starter template" value={template} onChange={e => setTemplate(e.target.value as TemplateId)}>{templateOptions.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label><button type="button" onClick={newGame}>New game</button><button className="save" type="button" onClick={() => setPlaying(true)}>Play</button>
           <button type="button" className="save" onClick={() => fileAccess.showSaveFilePicker ? void fileOperation(() => saveFile({ game, assets }, filename)) : downloadGame(game, filename)}>Save game</button>
           <button type="button" onClick={() => void fileOperation(async () => downloadBlob(await exportZip({ game, assets }), 'reforge-game.zip'))}>Export ZIP</button>{fileAccess.showDirectoryPicker && <button type="button" onClick={() => void fileOperation(() => saveFolder({ game, assets }))}>Save folder</button>}{fileAccess.showOpenFilePicker && <button type="button" onClick={() => void fileOperation(async () => { const handles = await fileAccess.showOpenFilePicker!(); if (handles[0]) await openGame(await handles[0].getFile()) })}>Open file</button>}<label className="open">
             Open game
@@ -237,7 +246,7 @@ function App() {
               <option value={1.5}>150%</option><option value={2}>200%</option>
             </select></label>
           </div>
-          {placement && <p className="placement-hint">Click the grid to place {placement}. Esc cancels.</p>}
+          {placement && <p className="placement-hint">Click the grid to place {placement}, or <button onClick={() => place(placement, { x: Math.floor(scene.size[0] / 2 / (snap ? 16 : 1)) * (snap ? 16 : 1), y: Math.floor(scene.size[1] / 2 / (snap ? 16 : 1)) * (snap ? 16 : 1) })}>Place at center</button>. Esc cancels.</p>}
           <SceneView key={sceneIndex + ':' + scene.id + ':' + filename} scene={scene} types={game.entityTypes}
             selected={selected} onSelect={setSelected} onMove={move} onPlace={place}
             placement={placement} snap={snap} zoom={zoom} pan={pan} assetUrls={assetUrls} />
