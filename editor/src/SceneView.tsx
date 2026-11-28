@@ -44,9 +44,10 @@ type Props = {
   snap: boolean
   zoom: number
   pan: boolean
+  assetUrls?: Record<string, string>
 }
 
-export function SceneView({ scene, types, selected, onSelect, onMove, onPlace, placement, snap, zoom, pan }: Props) {
+export function SceneView({ scene, types, selected, onSelect, onMove, onPlace, placement, snap, zoom, pan, assetUrls = {} }: Props) {
   const [width, height] = scene.size
   const viewport = useRef<HTMLDivElement>(null)
   const grid = useRef<HTMLDivElement>(null)
@@ -151,6 +152,10 @@ export function SceneView({ scene, types, selected, onSelect, onMove, onPlace, p
           backgroundSize: `${1600 / width}% ${1600 / height}%` }}>
         {scene.entities.map((entity, index) => {
           const [w, h] = sizeOf(entity, types[entity.type])
+          const base = types[entity.type].components
+          const own = entity.components
+          const sprite = { ...(isObject(base) && isObject(base.sprite) ? base.sprite : {}), ...(isObject(own) && isObject(own.sprite) ? own.sprite : {}) }
+          const image = typeof sprite.image === 'string' ? assetUrls[sprite.image] : undefined
           const active = preview?.kind === 'move' && moving?.has(index)
           const x = entity.x + (active ? preview.shift.x : 0)
           const y = entity.y + (active ? preview.shift.y : 0)
@@ -160,7 +165,7 @@ export function SceneView({ scene, types, selected, onSelect, onMove, onPlace, p
               title={`${entity.type} · ${x}, ${y}`}
               style={{ left: `${100 * x / width}%`, top: `${100 * y / height}%`,
                 width: `${100 * w / width}%`, height: `${100 * h / height}%`,
-                backgroundColor: entityColor(types, entity.type) }} />
+                backgroundColor: entityColor(types, entity.type), backgroundImage: image ? 'url("' + image + '")' : undefined, backgroundSize: '100% 100%' }} />
           )
         })}
         {box && <div className="marquee" style={{

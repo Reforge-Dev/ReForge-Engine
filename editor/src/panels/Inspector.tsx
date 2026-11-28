@@ -18,6 +18,8 @@ export function Inspector({ game, target, manifest, update, issues = [] }: { gam
   const components = instance ? { ...base, ...own } : own
   return <section className="inspector">
     <h3>{instance ? 'Instance overrides' : 'Prefab defaults'}: {target.type}</h3>
+    <div className="add-component"><select aria-label="Component to add" value={add} onChange={e => setAdd(e.target.value)}><option value="">Add component...</option>{manifest.components.filter(c => !Object.hasOwn(components, c.name)).map(c => <option key={c.name} value={c.name}>{c.label}</option>)}</select>
+    <button disabled={!add || Object.hasOwn(components, add)} onClick={() => { const descriptor = manifest.components.find(c => c.name === add); if (descriptor) update(h => editComponent(h, target, add, undefined, defaults(descriptor, game))); setAdd('') }}>Add component</button></div>
     {!instance && <label>Tags (comma separated)<input value={Array.isArray(prefab.tags) ? prefab.tags.join(',') : ''} onChange={e => update(h => editInspector(h, target, o => { o.tags = e.target.value.split(',') }))} /></label>}
     {messagesAt(issues, [...path, 'tags']).map(message => <p className="field-error" key={message}>{message}</p>)}
     {Object.keys(components).map(name => {
@@ -32,7 +34,6 @@ export function Inspector({ game, target, manifest, update, issues = [] }: { gam
         {Object.hasOwn(own, name) && <button onClick={() => update(h => editComponent(h, target, name))}>{instance ? 'Reset component' : 'Remove component'}</button>}
       </fieldset>
     })}
-    <select aria-label="Component to add" value={add} onChange={e => setAdd(e.target.value)}><option value="">Add component...</option>{manifest.components.filter(c => !Object.hasOwn(components, c.name)).map(c => <option key={c.name} value={c.name}>{c.label}</option>)}</select>
-    <button disabled={!add || Object.hasOwn(components, add)} onClick={() => { const descriptor = manifest.components.find(c => c.name === add); if (descriptor) update(h => editComponent(h, target, add, undefined, defaults(descriptor, game))); setAdd('') }}>Add</button>
+
   </section>
 }

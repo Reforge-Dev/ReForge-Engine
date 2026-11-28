@@ -5,10 +5,15 @@ import { parseGame } from './document'
 import { entityColor, SceneView } from './SceneView'
 import { createHistory, editScene, editSelection, moveSelection, placeEntity, redo, undo, type Point } from './history'
 import { downloadGame } from './game-file'
+import { importAssets, exportZip, openZip, downloadBlob, type Assets, type Workspace } from './io/workspace'
+import { loadDraft, saveDraft } from './io/recovery'
+import { fileAccess, saveFile, saveFolder } from './io/native-files'
+import { AssetPaths } from './io/asset-context'
 import './style.css'
 import { Inspector } from './panels/Inspector'
 import { RuleEditor } from './panels/RuleEditor'
 import { HudEditor } from './panels/HudEditor'
+import { AssetPanel } from './panels/AssetPanel'
 import { editPrefab } from './history'
 import { validateDocument } from './runtime/validation'
 import { manifest, engineValidator, engineVersion } from './runtime/engine'
@@ -18,6 +23,26 @@ function App() {
   const { game } = history
   const issues = useMemo(() => validateDocument(game, manifest, engineValidator), [game])
   const [filename, setFilename] = useState('game.json')
+  const [assets, setAssets] = useState<Assets>({})
+  const [recovery, setRecovery] = useState<Workspace | null>(null)
+  const [ready, setReady] = useState(false)
+  const [draftStatus, setDraftStatus] = useState('')
+  const [assetUrls, setAssetUrls] = useState<Record<string, string>>({})
+  useEffect(() => {
+    let active = true
+    loadDraft().then(draft => { if (active) { setRecovery(draft ?? null); setReady(!draft) } }).catch(() => { if (active) { setReady(true); setDraftStatus('Recovery unavailable') } })
+    return () => { active = false }
+  }, [])
+  useEffect(() => {
+    if (!ready) return
+    const timer = setTimeout(() => { saveDraft({ game, assets }).then(() => setDraftStatus('Draft saved')).catch(() => setDraftStatus('Draft save failed')) }, 400)
+    return () => clearTimeout(timer)
+  }, [game, assets, ready])
+  useEffect(() => {
+    const urls = Object.fromEntries(Object.entries(assets).map(([path, blob]) => [path, URL.createObjectURL(blob)]))
+    setAssetUrls(urls)
+    return () => Object.values(urls).forEach(url => URL.revokeObjectURL(url))
+  }, [assets])
   const [error, setError] = useState('')
   const request = useRef(0)
   const [activeScene, setActiveScene] = useState<number | null>(null)
@@ -34,6 +59,8 @@ function App() {
   const scene = game.scenes[sceneIndex]
   const types = Object.keys(game.entityTypes)
   const [prefab, setPrefab] = useState('')
+  const inspectorRef = useRef<HTMLElement>(null)
+  function showPrefab(name: string) { setPrefab(name); setSelected([]); setPlacement(null); requestAnimationFrame(() => inspectorRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })) }
   const [newPrefab, setNewPrefab] = useState('')
   const chosen = selected.length === 1 ? scene.entities[selected[0]] : undefined
 
@@ -125,11 +152,13 @@ function App() {
   async function openGame(file: File) {
     const current = ++request.current
     try {
-      const nextGame = parseGame(await file.text())
+      const workspace = file.name.toLowerCase().endsWith('.zip') ? await openZip(file) : { game: parseGame(await file.text()), assets: {} }
+      const nextGame = workspace.game
       if (current !== request.current) return
       setHistory(createHistory(nextGame))
+      setAssets(workspace.assets); setRecovery(null); setReady(true)
       changeScene(null)
-      setFilename(file.name)
+      setFilename(file.name.toLowerCase().endsWith('.zip') ? 'game.json' : file.name)
       setError('')
     } catch (failure) {
       if (current !== request.current) return
@@ -137,16 +166,25 @@ function App() {
     }
   }
 
+  function importFiles(files: File[]) {
+    try { setAssets(importAssets(assets, files)); setError('') }
+    catch (failure) { setError(String(failure)) }
+  }
+  async function fileOperation(operation: () => Promise<void>) {
+    try { await operation(); setError('') }
+    catch (failure) { if (!(failure instanceof DOMException && failure.name === 'AbortError')) setError(String(failure)) }
+  }
   return (
+    <AssetPaths.Provider value={Object.keys(assets)}>
     <main>
       <header className="top">
         <div className="brand"><span className="mark" aria-hidden="true">R</span><h1>ReForge Editor</h1></div>
         <div className="file">
           <span className="filename">{filename}</span>
-          <button type="button" className="save" onClick={() => downloadGame(game, filename)}>Save game</button>
-          <label className="open">
+          <button type="button" className="save" onClick={() => fileAccess.showSaveFilePicker ? void fileOperation(() => saveFile({ game, assets }, filename)) : downloadGame(game, filename)}>Save game</button>
+          <button type="button" onClick={() => void fileOperation(async () => downloadBlob(await exportZip({ game, assets }), 'reforge-game.zip'))}>Export ZIP</button>{fileAccess.showDirectoryPicker && <button type="button" onClick={() => void fileOperation(() => saveFolder({ game, assets }))}>Save folder</button>}{fileAccess.showOpenFilePicker && <button type="button" onClick={() => void fileOperation(async () => { const handles = await fileAccess.showOpenFilePicker!(); if (handles[0]) await openGame(await handles[0].getFile()) })}>Open file</button>}<label className="open">
             Open game
-            <input type="file" accept=".json,application/json" onChange={(event) => {
+            <input type="file" accept=".json,.zip,application/json,application/zip" onChange={(event) => {
               const file = event.currentTarget.files?.[0]
               event.currentTarget.value = ''
               if (file) void openGame(file)
@@ -155,9 +193,10 @@ function App() {
         </div>
       </header>
       {error && <p className="error" role="alert">{error}</p>}{issues.length > 0 && <details className="validation-summary"><summary>{issues.length} validation issue(s)</summary><ul>{issues.map((issue, i) => <li key={i}>{issue.path.join('.') || 'Game'}: {issue.message}</li>)}</ul></details>}
+      {recovery && <div className="panel"><p>Recover the previous draft?</p><button onClick={() => { setHistory(createHistory(recovery.game)); setAssets(recovery.assets); changeScene(null); setRecovery(null); setReady(true) }}>Recover</button><button onClick={() => { setRecovery(null); setReady(true) }}>Discard draft</button></div>}<small>{draftStatus}</small>
       <div className="workspace">
         <aside className="panel" aria-label="Entity types">
-          <h2>Entity types</h2><small>Engine {engineVersion}</small><form onSubmit={e => { e.preventDefault(); const next = editPrefab(history, newPrefab); if (next !== history) { setHistory(next); setPrefab(newPrefab); setSelected([]); setNewPrefab('') } }}><input aria-label="New prefab ID" placeholder="new-prefab" value={newPrefab} onChange={e => setNewPrefab(e.target.value)} /><button type="submit">Add prefab</button></form>
+          <AssetPanel assets={assets} urls={assetUrls} onImport={importFiles} /><h2>Entity types</h2><p className="muted">Place an entity, or select Edit to configure its components in the inspector.</p><small>Engine {engineVersion}</small><form onSubmit={e => { e.preventDefault(); const next = editPrefab(history, newPrefab); if (next !== history) { setHistory(next); showPrefab(newPrefab); setNewPrefab('') } }}><input aria-label="New prefab ID" placeholder="new-prefab" value={newPrefab} onChange={e => setNewPrefab(e.target.value)} /><button type="submit">Add prefab</button></form>
           {types.length ? (
             <ul className="types">{types.map((name) => (
               <li key={name}><button type="button" aria-pressed={placement === name} onClick={() => {
@@ -165,7 +204,7 @@ function App() {
                 setPan(false)
               }}>
                 <span style={{ background: entityColor(game.entityTypes, name) }} />{name}
-              </button></li>
+              </button><button type="button" className="prefab-edit" aria-label={'Edit prefab ' + name} onClick={() => showPrefab(name)}>Edit</button></li>
             ))}</ul>
           ) : <p className="muted">No entity types.</p>}
         </aside>
@@ -198,9 +237,9 @@ function App() {
           {placement && <p className="placement-hint">Click the grid to place {placement}. Esc cancels.</p>}
           <SceneView key={sceneIndex + ':' + scene.id + ':' + filename} scene={scene} types={game.entityTypes}
             selected={selected} onSelect={setSelected} onMove={move} onPlace={place}
-            placement={placement} snap={snap} zoom={zoom} pan={pan} />
+            placement={placement} snap={snap} zoom={zoom} pan={pan} assetUrls={assetUrls} />
         </section>
-        <aside className="panel details" aria-label="Scene details">
+        <aside ref={inspectorRef} className="panel details" aria-label="Scene details"><h2 className="inspector-heading">Inspector</h2>
           <h2>{game.meta.title}</h2>
           <p className="muted">{scene.entities.length} entities</p>
           <div className="selection-tools" role="group" aria-label="Selected entities">
@@ -223,6 +262,7 @@ function App() {
       <HudEditor game={game} manifest={manifest} issues={issues} update={setHistory} />
       <RuleEditor game={game} manifest={manifest} issues={issues} update={setHistory} />
     </main>
+    </AssetPaths.Provider>
   )
 }
 

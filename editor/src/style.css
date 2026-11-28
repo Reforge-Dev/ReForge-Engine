@@ -112,3 +112,16 @@ button[aria-pressed=true], button[aria-current=true] { background: #4a3b67; bord
 .variable-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .variable-value { display: flex; flex-wrap: wrap; gap: 5px; }
 @media (max-width: 700px) { .hud-editor { grid-template-columns: 1fr; } }
+.asset-panel { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; overflow-wrap: anywhere; }
+.asset-panel input { max-width: 100%; }
+.file { flex-wrap: wrap; }
+.asset-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.asset-list li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px; border: 1px solid var(--border); border-radius: 5px; }
+.asset-thumbnail { width: 42px; height: 42px; flex: 0 0 42px; object-fit: contain; image-rendering: pixelated; border-radius: 4px; background: repeating-conic-gradient(#302b3a 0% 25%, #211e28 0% 50%) 0 / 12px 12px; }
+.asset-placeholder { display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.asset-name { font-size: 11px; min-width: 0; overflow-wrap: anywhere; }
+.add-component { display: grid; gap: 4px; background: #332a49; padding: 7px; border-radius: 5px; }
+.add-component button { font-weight: 700; color: var(--accent); }
+.types li { display: flex; align-items: center; gap: 4px; }
+.types li .prefab-edit { width: auto; flex: 0 0 auto; border-color: var(--border); }
+.inspector-heading { color: var(--accent); margin-bottom: 10px; }
