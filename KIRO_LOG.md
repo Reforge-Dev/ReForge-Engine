@@ -5,3 +5,7 @@ The Devpost "how we used Kiro" write-up is assembled from this file. Be specific
 
 ## Mon Nov 23
 - 
+
+## Sat Nov 28 - Andrew / editor
+- Task 5: implemented manifest-driven prefab and instance inspector against the editor spec using contract-shaped fixtures. Implementation and automated verification performed in Codex; no Kiro session or screenshot claimed.
+- Build passed and 27 tests passed, including all parameter controls, a newly registered descriptor, isolated overrides, undo/redo and save/load. Andrew reported the UI looked fine. Released engine compatibility remains pending remote access.

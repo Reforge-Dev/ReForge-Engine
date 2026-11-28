@@ -1,0 +1,170 @@
+{
+  "engineVersion": "fixture-v0",
+  "components": [
+    {
+      "name": "shape",
+      "label": "shape",
+      "params": [
+        {
+          "name": "type",
+          "label": "type",
+          "type": "select",
+          "required": true,
+          "default": "rect",
+          "options": [
+            "rect",
+            "circle"
+          ]
+        },
+        {
+          "name": "color",
+          "label": "color",
+          "type": "color",
+          "required": true,
+          "default": "#ffffff"
+        }
+      ]
+    },
+    {
+      "name": "sprite",
+      "label": "sprite",
+      "params": [
+        {
+          "name": "image",
+          "label": "image",
+          "type": "asset",
+          "required": true
+        },
+        {
+          "name": "w",
+          "label": "w",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 1
+        },
+        {
+          "name": "h",
+          "label": "h",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "collider",
+      "label": "collider",
+      "params": [
+        {
+          "name": "w",
+          "label": "w",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 1
+        },
+        {
+          "name": "h",
+          "label": "h",
+          "type": "number",
+          "required": true,
+          "default": 16,
+          "min": 1
+        },
+        {
+          "name": "solid",
+          "label": "solid",
+          "type": "boolean",
+          "required": true,
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "health",
+      "label": "health",
+      "params": [
+        {
+          "name": "max",
+          "label": "max",
+          "type": "number",
+          "required": true,
+          "default": 10,
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "mover",
+      "label": "mover",
+      "params": [
+        {
+          "name": "mode",
+          "label": "mode",
+          "type": "select",
+          "required": true,
+          "default": "topdown",
+          "options": [
+            "topdown"
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "speed",
+          "type": "number",
+          "required": true,
+          "default": 90,
+          "min": 0
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "label": "label",
+      "params": [
+        {
+          "name": "text",
+          "label": "text",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "ai",
+      "label": "ai",
+      "params": [
+        {
+          "name": "mode",
+          "label": "mode",
+          "type": "select",
+          "required": true,
+          "default": "chase",
+          "options": [
+            "chase",
+            "patrol",
+            "flee"
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "speed",
+          "type": "number",
+          "required": true,
+          "default": 60
+        }
+      ]
+    },
+    {
+      "name": "inventory",
+      "label": "inventory",
+      "params": []
+    }
+  ],
+  "events": [],
+  "conditions": [],
+  "actions": [],
+  "widgets": []
+}

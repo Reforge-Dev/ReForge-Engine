@@ -1,5 +1,5 @@
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
-type JsonObject = { [key: string]: Json }
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
+export type JsonObject = { [key: string]: Json }
 
 export type Entity = JsonObject & { type: string; x: number; y: number }
 export type Scene = JsonObject & { id: string; size: [number, number]; entities: Entity[] }

@@ -6,6 +6,10 @@ import { entityColor, SceneView } from './SceneView'
 import { createHistory, editScene, editSelection, moveSelection, placeEntity, redo, undo, type Point } from './history'
 import { downloadGame } from './game-file'
 import './style.css'
+import { Inspector } from './panels/Inspector'
+import manifestFixture from '../fixtures/behaviors.manifest.json'
+import type { Manifest } from './manifest/model'
+import { editPrefab } from './history'
 
 function App() {
   const [history, setHistory] = useState(() => createHistory(parseGame(JSON.stringify(sample))))
@@ -26,6 +30,9 @@ function App() {
   const sceneIndex = activeScene !== null && game.scenes[activeScene] ? activeScene : startIndex
   const scene = game.scenes[sceneIndex]
   const types = Object.keys(game.entityTypes)
+  const [prefab, setPrefab] = useState('')
+  const [newPrefab, setNewPrefab] = useState('')
+  const chosen = selected.length === 1 ? scene.entities[selected[0]] : undefined
 
   function changeScene(index: number | null) {
     setActiveScene(index)
@@ -147,11 +154,11 @@ function App() {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="workspace">
         <aside className="panel" aria-label="Entity types">
-          <h2>Entity types</h2>
+          <h2>Entity types</h2><small>Fixture manifest</small><form onSubmit={e => { e.preventDefault(); const next = editPrefab(history, newPrefab); if (next !== history) { setHistory(next); setPrefab(newPrefab); setSelected([]); setNewPrefab('') } }}><input aria-label="New prefab ID" placeholder="new-prefab" value={newPrefab} onChange={e => setNewPrefab(e.target.value)} /><button type="submit">Add prefab</button></form>
           {types.length ? (
             <ul className="types">{types.map((name) => (
               <li key={name}><button type="button" aria-pressed={placement === name} onClick={() => {
-                setPlacement(placement === name ? null : name)
+                setPrefab(name); setSelected([]); setPlacement(placement === name ? null : name)
                 setPan(false)
               }}>
                 <span style={{ background: entityColor(game.entityTypes, name) }} />{name}
@@ -199,7 +206,7 @@ function App() {
             <button type="button" disabled={!selected.length} onClick={() => applySelection('back')}>Send back</button>
             <button type="button" disabled={!selected.length} onClick={() => applySelection('front')}>Bring front</button>
           </div>
-          <ol className="instances">
+          {chosen ? <Inspector key={sceneIndex + ':' + selected[0]} game={game} target={{ type: chosen.type, scene: sceneIndex, entity: selected[0] }} manifest={manifestFixture as Manifest} update={setHistory} /> : game.entityTypes[prefab] && <Inspector key={prefab} game={game} target={{ type: prefab }} manifest={manifestFixture as Manifest} update={setHistory} />}<ol className="instances">
             {scene.entities.map((entity, index) => (
               <li key={index}><button type="button" aria-pressed={selected.includes(index)} onClick={(event) => {
                 setSelected(event.shiftKey

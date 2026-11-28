@@ -119,3 +119,31 @@ export function editScene(history: History, index: number | null, name: string):
     }
   })
 }
+import { isObject, type Json, type JsonObject } from './document'
+import type { InspectorTarget } from './inspector-target'
+export function editPrefab(history: History, name: string): History {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || Object.hasOwn(history.game.entityTypes, name)) return history
+  return edit(history, draft => { (draft as unknown as GameDocument).entityTypes[name] = { tags: [], components: {} } })
+}
+export function editInspector(history: History, target: InspectorTarget, change: (object: JsonObject) => void): History {
+  return edit(history, draft => {
+    const game = draft as unknown as GameDocument
+    const object = target.scene === undefined ? game.entityTypes[target.type] : game.scenes[target.scene]?.entities[target.entity ?? -1]
+    if (object) change(object)
+  })
+}
+export function editComponent(history: History, target: InspectorTarget, component: string, param?: string, value?: Json): History {
+  return editInspector(history, target, object => {
+    if (!isObject(object.components)) object.components = {}
+    const components = object.components as JsonObject
+    if (param === undefined) {
+      if (value === undefined) delete components[component]
+      else components[component] = value
+    } else {
+      if (!isObject(components[component])) components[component] = {}
+      const fields = components[component] as JsonObject
+      if (value === undefined) delete fields[param]
+      else fields[param] = value
+    }
+  })
+}

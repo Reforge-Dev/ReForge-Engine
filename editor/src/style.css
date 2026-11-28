@@ -91,3 +91,8 @@ button[aria-pressed=true], button[aria-current=true] { background: #4a3b67; bord
 .viewport.placing, .viewport.placing .entity { cursor: crosshair; }
 .entity.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
 .marquee { position: absolute; pointer-events: none; border: 1px solid var(--accent); background: #c7b3fb33; z-index: 2; }
+.inspector { display: grid; gap: 8px; margin-block: 12px; }
+.inspector fieldset { min-width: 0; border: 1px solid var(--border); padding: 8px; }
+.inspector label, .param-field { display: grid; gap: 3px; font-size: 12px; margin-block: 5px; }
+.inspector input:not([type=checkbox]), .inspector select, .panel form input { width: 100%; min-width: 0; }
+.inspector button { margin-block: 3px; }
