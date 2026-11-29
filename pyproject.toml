@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reforge-engine"
+version = "0.1.0"
+description = "Shared runtime for ReForge 2D apps"
+requires-python = ">=3.12"
+dependencies = ["pygame==2.6.1"]
+
+[tool.setuptools]
+py-modules = ["reforge_engine"]
