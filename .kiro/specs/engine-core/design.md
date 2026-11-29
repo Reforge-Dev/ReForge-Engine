@@ -191,6 +191,9 @@ Each property is run with `fc.assert`. If one fails, the engine is fixed, not th
 | P6 | **Validator robustness.** Random mutations of `examples/hello/game.json` (delete a key, replace a value with another type) never throw, return a consistent `{ ok, errors }`, and report pointer-style paths. Deleting a required key reports exactly that path. | R10.4, R10.5 | `schema/mutation.prop.test.ts` |
 | P7 | **Manifest and docs.** Every registry entry of every kind appears in `toManifest()` with equal params, names are sorted and unique, and the committed `docs/behaviors.md` equals what the generator renders now. | R16.6 to R16.8 | `behaviors/manifest.prop.test.ts` |
 | P9 | **Draw order.** Any reordering of the entity array gives the same layer sequence; inside a layer the order is the array order (or y then array order with `sortBy: "y"`); moving one entity to the end brings it to the front of its layer only. | R8.2 | `order.prop.test.ts` |
+| P10 | **RNG.** Same seed gives the same sequence; `next()` is in [0, 1); a restored state continues exactly; `int` stays an integer inside both bounds; `pick` returns a member; seeds coerce to uint32. | R3 | `core/rng.prop.test.ts` |
+| P11 | **References.** Non-`$` values and unknown heads pass through unchanged; `$var` paths resolve or become null; text without braces is unchanged; `matchesSpec` matches id, type, tag and `tag:x` only. | R15.5 to R15.8, R17.7 | `rules/expr.prop.test.ts` |
+| P12 | **Camera follow.** The view stays inside the scene, is capped at its size and contains the followed entity; with no camera or no match the view is the whole scene. | R7.5, R7.6 | `core/camera.prop.test.ts` |
 | P8 | **Existing.** `validateGame` accepts generated valid games, round-trips, and never throws on `fc.anything()`. | R10 | `schema/validate.prop.test.ts` |
 
 ## 9. Known deviations
@@ -210,3 +213,6 @@ Places where the original requirements, the team brief or the steering docs disa
 11. **`kind` on instances.** It is stored in `props` and not drawn (R8.9).
 12. **Collision exit.** The Simulation tracks pairs between ticks but emits no exit event. Only `collide` on entering.
 13. **Id reuse (fixed in cd21853).** The World checked only live ids, so a generated id could equal the id of an entity removed earlier. Found by property P2 (shrunk case: add with id -1, clear, add type ). The World now records every issued id and esetIds() clears the record.
+14. **`off()` during an emit (fixed in `e883076`).** `createGame`'s own emit called a listener that an earlier listener had just removed. `Simulation.hostEmit` already skipped it. Found by a unit test for R1.11: the first `sceneChanged` listener calls `off(second)`, then `setScene("b")` called both.
+15. **R14.2 is violated (open).** Engine source contains game-specific words: `reforge-engine.css` exposes `--rf-ghost` / `--ghost` theme variables and `io/draw.ts` has a `haunted` status color (also named in the `node` component help). Renaming them changes the theming API that game `theme.css` files use, so it needs a team decision. No test covers R14.2 yet.
+16. **R20.3 corrected.** The first `sceneChanged` is emitted during construction, before listeners exist. The requirement now says so.

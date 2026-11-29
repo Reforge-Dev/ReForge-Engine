@@ -203,7 +203,7 @@ Source of truth for the game format: `docs/CONTRACT.md` (§8 holds the additive 
 6. Entity fields SHALL resolve in this order: `id`, `type`, `x`, `y`, `tags` (sorted), then `props`, then components.
 7. THE `then` and `if` keys of `forEach` SHALL NOT be resolved by the outer action. Nested actions SHALL be resolved when they run.
 8. `showText` and `log` text SHALL interpolate `{name}` (a variable), `{self.field}`, `{other.field}` and `{selected.field}`. An unresolved placeholder SHALL stay as written.
-9. IF an event, condition or action name is unknown, THEN THE Simulation SHALL report `unknown-event` (events are skipped silently), `unknown-condition` or `unknown-action` once, treat an unknown condition as failing, and continue.
+9. IF a rule names an unknown event, THEN THE Simulation SHALL never run that rule and SHALL report nothing. IF a condition or action name is unknown, THEN THE Simulation SHALL report `unknown-condition` or `unknown-action` once, treat an unknown condition as failing, and continue.
 10. IF a behavior throws, THEN THE Simulation SHALL report `condition-failed` or `action-failed` once and continue with the next action.
 11. WHEN `setVar` or `addVar` changes a value, THE Simulation SHALL queue `varChanged` with the variable name. It SHALL NOT queue it when the value is equal.
 
@@ -259,7 +259,7 @@ Source of truth for the game format: `docs/CONTRACT.md` (§8 holds the additive 
 
 1. `game.on(event, cb)` SHALL accept `win`, `lose`, `sceneChanged`, `error`, `sound` and `text`.
 2. `win` and `lose` SHALL fire once, when the first of `win` or `lose` runs. THE Simulation SHALL ignore later `win` or `lose`.
-3. `sceneChanged` SHALL carry the scene id, including the first scene.
+3. `sceneChanged` SHALL carry the scene id. It is not emitted for the start scene, which loads while the Game or Simulation is constructed, before any listener can be attached. Read `getState().scene` for the first scene. `restart()` does emit it.
 4. `error` SHALL carry `{ code, message, path? }` and SHALL fire once per distinct code, path and message.
 5. `sound` SHALL carry `{ sound }` from `playSound`. THE Engine SHALL ship no audio.
 6. `text` SHALL carry `{ text }` from `showText`, which SHALL also append the line to the `messages` log.

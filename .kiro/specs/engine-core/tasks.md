@@ -51,7 +51,14 @@ Shipped commits:
 
 ### Remaining engine work
 
-- [ ] **T24 Coverage gaps in `sim.test.ts`.** R9.5, R9.12, R7.5, R18.4, R17.8. Add: collision enter fires once and again after separating; `damage` to 0 queues `died` once; camera follow clamps to the scene; `openPanel` and `closePanel` change `getState().open`; `selectEntity` marks, replaces and clears on destroy.
+- [x] **T24 Coverage tests.** Requirements that had no test before this task, and the commit that added one:
+  - `4470746`: R3 (RNG properties), R15.5 to R15.8 and R17.7 (reference, interpolation and target properties).
+  - `5f7c222`: R5.1 to R5.4, R5.6 to R5.8, R5.10 (scenes), R6.2 (key names), R7.5, R7.6 (camera property), R9.5 (re-touch collide), R9.11 (AI), R9.12 (health), R9.13 (inventory), R18.11 (log cap), R1.8 (snapshot isolation).
+  - `9f63898`: R2.10 (ended state), R2.11 (event cap), R15.2, R15.9 to R15.11, R17.1, R17.2, R17.4 to R17.9, R19.3, R19.5, R19.7, R20.2 to R20.7.
+  - `e883076`: R1.11. The test found a bug in `createGame`, fixed in the same commit.
+  - `bd2cce6`: R1.4, R1.6, R1.7, R1.12, R1.13 (createGame), R2.2, R2.4, R2.5 (frame loop), R20 through `game.on`.
+  - `861fe5b`: R16.1 to R16.5 (exact catalog).
+  - Still without an automated test: R1.3 (preload before the loop is only implied), R1.5 (`stop`), R1.9 for `sound` and `text` through `game.on`, R2.3 (one render per frame), R7.3, R7.4, R7.8 (devicePixelRatio, `imageSmoothingEnabled`, bar fill), R8.6 (the `missing-asset` event from `createGame`; the placeholder drawing is tested), R12 (build and release; checked by `check-size.mjs` and CI, not by tests), R13.3, R13.4 and R14.5 (manual browser checks), R14.2 (currently violated, see design.md deviation 15), R14.4 (T25), R19.2 (weighted random distribution).
 - [ ] **T25 Performance benchmark.** R14.4. `engine/scripts/bench.ts`, run with `pnpm -F engine bench`, no new runtime dependency. 500 entities (movers, colliders, a rule on `tick`), 60 ticks, report the worst and mean ms per tick. Target: under 16 ms per tick on a laptop.
 - [x] **T26 One lint command.** R12.4. `pnpm lint` in the root `package.json` is the only definition. CI, the release workflow, the `ts-typecheck-lint` save hook and the pre-commit check all call it. No per-package lint script, so there is no second definition.
 
