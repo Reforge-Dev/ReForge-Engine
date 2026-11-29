@@ -44,7 +44,11 @@ export function createGameWith(
 ): Game {
   const listeners = new Map<string, Set<(payload: unknown) => void>>();
   const emit = (event: string, payload: unknown): void => {
-    for (const cb of [...(listeners.get(event) ?? [])]) {
+    const set = listeners.get(event);
+    if (!set) return;
+    for (const cb of [...set]) {
+      // A listener removed by an earlier listener in this emit is not called (R1.11).
+      if (!set.has(cb)) continue;
       try {
         cb(payload);
       } catch {
