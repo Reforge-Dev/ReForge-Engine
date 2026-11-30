@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "title": "Click-and-manage starter",
+    "version": 1,
+    "startScene": "room"
+  },
+  "variables": {
+    "score": 0,
+    "timeLeft": 5
+  },
+  "entityTypes": {
+    "token": {
+      "tags": [
+        "token"
+      ],
+      "components": {
+        "collider": {
+          "w": 32,
+          "h": 32
+        },
+        "sprite": {
+          "image": "assets/ghost.svg",
+          "w": 24,
+          "h": 24,
+          "cols": 1,
+          "rows": 1,
+          "frame": 0,
+          "layer": 0
+        }
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "room",
+      "size": [
+        320,
+        240
+      ],
+      "entities": [
+        {
+          "type": "token",
+          "x": 60,
+          "y": 80
+        },
+        {
+          "type": "token",
+          "x": 160,
+          "y": 120
+        },
+        {
+          "type": "token",
+          "x": 240,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "collect",
+      "when": {
+        "event": "click",
+        "target": "token"
+      },
+      "then": [
+        {
+          "do": "addVar",
+          "var": "score",
+          "by": 1
+        },
+        {
+          "do": "destroy",
+          "target": "self"
+        }
+      ],
+      "if": [
+        {
+          "var": "timeLeft",
+          "value": 0,
+          "cond": "varGt"
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "when": {
+        "event": "varChanged",
+        "var": "score"
+      },
+      "if": [
+        {
+          "cond": "varGt",
+          "var": "score",
+          "value": 2
+        }
+      ],
+      "then": [
+        {
+          "id": "victory",
+          "do": "openPanel"
+        },
+        {
+          "do": "win"
+        }
+      ]
+    },
+    {
+      "id": "countdown",
+      "enabled": true,
+      "when": {
+        "event": "start"
+      },
+      "if": [],
+      "then": [
+        {
+          "id": "defeat",
+          "do": "closePanel"
+        },
+        {
+          "id": "victory",
+          "do": "closePanel"
+        },
+        {
+          "id": "countdown",
+          "seconds": 1,
+          "repeat": true,
+          "do": "startTimer"
+        }
+      ]
+    },
+    {
+      "id": "countdown-tick",
+      "enabled": true,
+      "when": {
+        "id": "countdown",
+        "event": "timer"
+      },
+      "if": [],
+      "then": [
+        {
+          "var": "timeLeft",
+          "by": -1,
+          "do": "addVar",
+          "min": 0
+        }
+      ]
+    },
+    {
+      "id": "time-out",
+      "enabled": true,
+      "when": {
+        "var": "timeLeft",
+        "event": "varChanged"
+      },
+      "if": [
+        {
+          "var": "timeLeft",
+          "value": 1,
+          "cond": "varLt"
+        }
+      ],
+      "then": [
+        {
+          "id": "defeat",
+          "do": "openPanel"
+        },
+        {
+          "do": "lose"
+        }
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "widget": "text",
+      "text": "Catch all three ghosts before time runs out!"
+    },
+    {
+      "widget": "bar",
+      "var": "score",
+      "max": 3,
+      "label": "Collected",
+      "pos": "top-right"
+    },
+    {
+      "pos": "top-left",
+      "widget": "text",
+      "text": "Time remaining: {timeLeft}s",
+      "var": "timeLeft",
+      "label": "Time remaining"
+    },
+    {
+      "id": "defeat",
+      "open": false,
+      "widget": "modal",
+      "title": "Time's Up!",
+      "text": "You didn't catch all the ghosts in time"
+    },
+    {
+      "id": "victory",
+      "open": false,
+      "widget": "modal",
+      "title": "You Win!",
+      "text": "You caught all three ghosts!"
+    }
+  ]
+}
