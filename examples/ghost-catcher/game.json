@@ -10,9 +10,7 @@
   },
   "entityTypes": {
     "token": {
-      "tags": [
-        "token"
-      ],
+      "tags": ["token"],
       "components": {
         "collider": {
           "w": 32,
@@ -33,10 +31,7 @@
   "scenes": [
     {
       "id": "room",
-      "size": [
-        320,
-        240
-      ],
+      "size": [320, 240],
       "entities": [
         {
           "type": "token",
